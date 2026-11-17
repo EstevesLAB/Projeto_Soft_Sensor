@@ -26,11 +26,18 @@ def carregar_csv(caminho):
 
 def carregar_clima_open_meteo(caminho):
     df=pd.read_csv(caminho,encoding='utf-8-sig')
+    df.columns=df.columns.str.lower()
     if 'ts' not in df.columns:
         raise KeyError(f'Arquivo climático sem coluna ts: {list(df.columns[:10])}')
     df=df.copy()
-    df=df[df['fonte'].fillna('').str.contains('open-meteo',case=False,na=False)].copy()
-    df['timestamp']=pd.to_datetime(df['ts'], errors='coerce', utc=True).dt.tz_convert('America/Sao_Paulo')
+    if 'fonte' in df.columns:
+        df=df[df['fonte'].fillna('').str.contains('open-meteo',case=False,na=False)].copy()
+    ts=pd.to_datetime(df['ts'],errors='coerce')
+    if ts.dt.tz is None:
+        ts=ts.dt.tz_localize('America/Sao_Paulo')
+    else:
+        ts=ts.dt.tz_convert('America/Sao_Paulo')
+    df['timestamp']=ts
     df=df.dropna(subset=['timestamp']).drop_duplicates(subset='timestamp').sort_values('timestamp').reset_index(drop=True)
     mapeamento={
         'te_c':'temperatura_ambiente_C',

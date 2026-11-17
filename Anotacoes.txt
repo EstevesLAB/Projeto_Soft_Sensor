@@ -1,0 +1,29 @@
+Variáveis climáticas - OPEN METEO
+timestamp
+temperatura_ambiente_C
+radiacao_solar_gloal_w_m2
+velocidade_vento_m_s
+umidade_relativa_ar_pct
+temperatura_ponto_orvalho_C
+
+Variáveis climáticas - ESTUFA FEAGRI
+temperatura_interna_C
+umidade_relativa_interna_pct
+ponto_orvalho_131
+ponto orvalho2_440
+dpv_inst_132
+dpv2_441
+radiacao_inst_133
+umidade_relativa2_439
+co2_444
+
+Dados brutos:
+
+OPEN METEO
+Período: 2026-10-01 00:00 até 2026-11-14 10:00
+
+ESTUFA
+Período: 2026-10-01 06:31 até 2026-11-14 10:00
+
+Para integrar os dados com frequências diferentes, está sendo calculada a média dos valores no intervalo de 15 minutos de cada time stamp do clima.
+

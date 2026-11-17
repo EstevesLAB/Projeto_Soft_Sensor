@@ -1,0 +1,8 @@
+Variável;N_amostras;Média;Desvio padrão;Mínimo;Q1;Mediana;Q3;Máximo
+Temperatura do ar (°C);4320;21,13;3,60;13,00;18,50;20,60;23,70;31,50
+Umidade relativa (%);4320;79,62;13,91;38,00;70,00;83,00;91,00;99,00
+Temperatura do ponto de orvalho (°C);4320;17,17;2,39;10,20;16,00;17,70;18,80;22,80
+Indicador diurno (0=noite, 1=dia);4320;0,53;0,50;0,00;0,00;1,00;1,00;1,00
+Irradi?ncia (W/m²);4320;142,79;237,12;0,00;0,00;1,00;191,00;924,00
+Código meteorológico;4320;15,36;26,03;0,00;1,00;3,00;3,00;96,00
+Velocidade do vento (m/s);4320;2,48;1,26;0,00;1,55;2,30;3,24;7,72

@@ -6,11 +6,19 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import pandas as pd
 
-
 ROOT = Path(__file__).resolve().parents[1]
-ARQUIVO = ROOT / "dados" / "01_brutos" / "leituras_202610221721.csv"
+ARQUIVO = ROOT / "dados" / "02_intermediarios" / "dados_sincronizados.csv"
 PASTA_SAIDA = ROOT / "resultados" / "figuras" / "series_temporais_estufa"
 PDF_SAIDA = ROOT / "resultados" / "figuras" / "series_temporais_estufa.pdf"
+COLUNAS_NAO_MEDIDAS = {
+    "timestamp",
+    "tempo",
+    "equipamento",
+    "setor_127",
+    "setor_273",
+    "n_registros_sensor_15min",
+    "status_sincronizacao",
+}
 
 
 def nome_arquivo(coluna):
@@ -19,17 +27,22 @@ def nome_arquivo(coluna):
 
 def main():
     if not ARQUIVO.exists():
-        raise FileNotFoundError(f"Arquivo bruto não encontrado: {ARQUIVO}")
+        raise FileNotFoundError(f"Base sincronizada não encontrada: {ARQUIVO}")
 
     dados = pd.read_csv(ARQUIVO, encoding="utf-8-sig")
-    if "tempo" not in dados.columns:
-        raise KeyError("O arquivo bruto precisa conter a coluna 'tempo'.")
+    if "timestamp" not in dados.columns:
+        raise KeyError("A base sincronizada precisa conter a coluna 'timestamp'.")
 
-    dados["tempo"] = pd.to_datetime(dados["tempo"], errors="coerce", utc=True)
-    dados["tempo"] = dados["tempo"].dt.tz_convert("America/Sao_Paulo")
-    dados = dados.dropna(subset=["tempo"]).sort_values("tempo")
+    dados["timestamp"] = pd.to_datetime(dados["timestamp"], errors="coerce", utc=True)
+    dados = dados.dropna(subset=["timestamp"]).sort_values("timestamp")
+    if dados.empty:
+        raise ValueError("A base sincronizada não contém timestamps válidos.")
+    dados["timestamp"] = dados["timestamp"].dt.tz_convert("America/Sao_Paulo")
 
-    variaveis = [col for col in dados.columns if col not in ("tempo", "equipamento")]
+    variaveis = [
+        col for col in dados.columns
+        if col not in COLUNAS_NAO_MEDIDAS
+    ]
     variaveis = [
         col for col in variaveis
         if pd.to_numeric(dados[col], errors="coerce").notna().any()
@@ -38,11 +51,12 @@ def main():
         raise ValueError("Não foram encontradas variáveis numéricas para plotar.")
 
     PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
+    PDF_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(PDF_SAIDA) as pdf:
         for coluna in variaveis:
             valores = pd.to_numeric(dados[coluna], errors="coerce")
             figura, eixo = plt.subplots(figsize=(11.7, 8.3))
-            eixo.plot(dados["tempo"], valores, linewidth=0.7, color="#176B87")
+            eixo.plot(dados["timestamp"], valores, linewidth=0.7, color="#176B87")
             eixo.set_title(
                 f"{coluna}\n"
                 f"Leituras válidas: {valores.notna().sum():,} | "
