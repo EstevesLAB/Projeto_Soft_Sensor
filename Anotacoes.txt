@@ -27,3 +27,51 @@ Período: 2026-10-01 06:31 até 2026-11-14 10:00
 
 Para integrar os dados com frequências diferentes, está sendo calculada a média dos valores no intervalo de 15 minutos de cada time stamp do clima.
 
+Seleção de atributos:
+Para evitar redundancias e possiveis vazamentos de dados, tendo temperatura_ambiente_C como alvo:
+
+Variáveis originais 13 atributos = timestamp.
+
+Variáveis de Entrada Mantidas (8 variáveis)
+
+Origem: OPEN METEO (Clima Externo)
+1. timestamp (Deve ser transformada em hora do dia e mês/dia do ano)
+2. temperatura_ambiente_C
+3. radiacao_solar_gloal_w_m2
+4. velocidade_vento_m_s
+5. umidade_relativa_ar_pct
+Origem: ESTUFA FEAGRI (Sensores Internos Independentes)
+6. umidade_relativa_interna_pct (Mantida como sensor principal de umidade)
+7. radiacao_inst_133
+8. co2_444
+
+Use também timestamp apenas para criar hora_seno e hora_cosseno, não como entrada direta. 
+A radiação local e a do Open-Meteo são medições de fontes distintas; deixaria ambas como candidatas para o algoritmo
+avaliar.
+
+Eu excluiria umidade_relativa2_439, pois sua correlação com umidade_relativa_interna_pct é 0,998 — manteria apenas uma.
+Também excluiria ponto_orvalho_131, ponto_orvalho2_440, dpv_inst_132 e dpv2_441: são indicadores psicrométricos
+potencialmente calculados a partir de temperatura e umidade, e os pares são quase duplicados
+ (correlações entre 0,997 e 0,999).
+
+Uma ressalva: o CSV não documenta as fórmulas nem a origem física dos sensores. Se umidade_relativa_interna_pct vier do
+mesmo equipamento que mede a temperatura-alvo e também falhar com ele, prefira umidade_relativa2_439 como alternativa —
+mas não use as duas juntas. Esta é uma lista inicial; a seleção algorítmica ainda deve confirmar quais atributos reduzem
+o erro na validação temporal.
+
+Resumo das 5 Variáveis Eliminadas e o Motivo
+
+Variável Removida	Motivo da Eliminação
+ponto_orvalho_131	Vazamento de dados: Calculado diretamente a partir da temperatura interna e umidade interna.
+ponto orvalho2_440	Vazamento + Duplicidade: Calculado a partir da temperatura interna e redundante com o sensor 131.
+dpv_inst_132	Vazamento de dados: O Déficit de Pressão de Vapor exige a temperatura interna na sua fórmula.
+dpv2_441	Vazamento + Duplicidade: Calculado com a temperatura interna e redundante com o sensor 132.
+umidade_relativa2_439	Duplicidade: Mede a mesma grandeza que umidade_relativa_interna_pct. (Nota: Se umidade_relativa_interna_pct tiver muitas falhas/NaNs na sua base, você pode inverter e manter a 439, ou usar a média das duas).
+
+
+A divisão é cronológica, sem embaralhar os registros. A base é ordenada pelo timestamp e recebe os rótulos treino, validação e teste conforme a posição das linhas:
+
+Treino — 60%: 2.274 registros, de 01/10/2026 a 28/10/2026. Os modelos são ajustados com esses dados.
+Validação — 20%: 758 registros, de 28/10/2026 a 04/11/2026. Serve para comparar e selecionar o modelo.
+Teste — 20%: 759 registros, de 04/11/2026 a 14/11/2026. É usado na avaliação final, depois da seleção.
+
