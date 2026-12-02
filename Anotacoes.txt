@@ -37,7 +37,7 @@ Variáveis de Entrada Mantidas (8 variáveis)
 Origem: OPEN METEO (Clima Externo)
 1. timestamp (Deve ser transformada em hora do dia e mês/dia do ano)
 2. temperatura_ambiente_C
-3. radiacao_solar_gloal_w_m2
+3. radiacao_solar_global_w_m2
 4. velocidade_vento_m_s
 5. umidade_relativa_ar_pct
 Origem: ESTUFA FEAGRI (Sensores Internos Independentes)
@@ -68,10 +68,19 @@ dpv_inst_132	Vazamento de dados: O Déficit de Pressão de Vapor exige a tempera
 dpv2_441	Vazamento + Duplicidade: Calculado com a temperatura interna e redundante com o sensor 132.
 umidade_relativa2_439	Duplicidade: Mede a mesma grandeza que umidade_relativa_interna_pct. (Nota: Se umidade_relativa_interna_pct tiver muitas falhas/NaNs na sua base, você pode inverter e manter a 439, ou usar a média das duas).
 
-
 A divisão é cronológica, sem embaralhar os registros. A base é ordenada pelo timestamp e recebe os rótulos treino, validação e teste conforme a posição das linhas:
 
 Treino — 60%: 2.274 registros, de 01/10/2026 a 28/10/2026. Os modelos são ajustados com esses dados.
 Validação — 20%: 758 registros, de 28/10/2026 a 04/11/2026. Serve para comparar e selecionar o modelo.
 Teste — 20%: 759 registros, de 04/11/2026 a 14/11/2026. É usado na avaliação final, depois da seleção.
 
+No gráfico de exemplo do notebook 08, as quatro linhas representam:
+
+Referência limpa: temperatura original, guardada antes de inserir falhas sintéticas. É a referência de comparação e
+avaliação, não a entrada usada para decidir a reconstrução.
+Observado/corrompido: valor que o sistema recebe. É igual ao original quando não há falha; nos trechos sinteticamente
+alterados, pode estar ruidoso, travado, ausente ou incorreto.
+Soft sensor: estimativa da temperatura interna produzida pelo modelo a partir das outras variáveis. É calculada para cada
+registro.
+Validada: valor final do sistema. Começa igual ao observado; quando o classificador detecta uma falha, usa a estimativa
+do soft sensor. Se não detecta falha ou não há decisão, mantém o observado.
