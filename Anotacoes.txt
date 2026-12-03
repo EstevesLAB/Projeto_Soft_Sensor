@@ -40,6 +40,7 @@ Origem: OPEN METEO (Clima Externo)
 3. radiacao_solar_global_w_m2
 4. velocidade_vento_m_s
 5. umidade_relativa_ar_pct
+
 Origem: ESTUFA FEAGRI (Sensores Internos Independentes)
 6. umidade_relativa_interna_pct (Mantida como sensor principal de umidade)
 7. radiacao_inst_133
@@ -84,3 +85,4 @@ Soft sensor: estimativa da temperatura interna produzida pelo modelo a partir da
 registro.
 Validada: valor final do sistema. Começa igual ao observado; quando o classificador detecta uma falha, usa a estimativa
 do soft sensor. Se não detecta falha ou não há decisão, mantém o observado.
+
